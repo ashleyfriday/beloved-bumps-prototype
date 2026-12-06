@@ -41,13 +41,37 @@ const reviewsCard = (title = 'Not sure?') => `
   </button>`;
 
 const learnMore = () => `
-  <div class="mt-6 flex items-baseline justify-between px-6"><h2 class="text-[17px] font-semibold">Learn more</h2><button type="button" class="text-[13px] text-ink-2">View more</button></div>
+  <div class="mt-6 flex items-baseline justify-between px-6"><h2 class="text-[17px] font-semibold">Learn more</h2><button type="button" data-go="#/learn" class="text-[13px] text-ink-2 transition active:opacity-60">View more</button></div>
   <div class="mt-3 grid grid-cols-2 gap-2.5 px-6">
     ${[['fa-book-open', 'bg-sky', 'Course tour'], ['fa-comments', 'bg-rose', 'Coffee morning']].map(([ic, tint, t]) => `
-    <button type="button" class="flex h-[102px] flex-col justify-between rounded-2xl bg-surface p-3.5 text-left transition active:scale-[.98]">
+    <button type="button" data-go="#/learn" class="flex h-[102px] flex-col justify-between rounded-2xl bg-surface p-3.5 text-left transition active:scale-[.98]">
       <span class="flex size-10 items-center justify-center rounded-full ${tint} text-[16px]">${ico(ic)}</span>
       <span class="text-[15px] font-semibold leading-[1.3]">${t}</span></button>`).join('')}
   </div>`;
+
+/* ---------- Learn more (from the Learn more section on course and package pages) ---------- */
+const LEARN = [
+  ['fa-comments', 'bg-rose', 'Coffee morning', 'Sat 21 Nov, 10 am'],
+  ['fa-envelope', 'bg-sky', 'Course Handbook', 'Free download'],
+  ['fa-whatsapp fa-brands', 'bg-olive', 'Parent community', 'WhatsApp group'],
+  ['fa-phone', 'bg-sun', 'Talk to a midwife', 'Free 15-min call']
+];
+route('/learn', { html: () => `
+  <div class="flex min-h-dvh flex-col gap-4 px-6 pb-12 ${PT}">
+    <header class="flex items-center gap-2.5">${backBtn('!size-9 !text-[15px]')}<span class="min-w-0 flex-1 text-[13px] font-medium leading-[1.3] text-ink-2">Learn more</span></header>
+    <button type="button" class="group flex h-[117px] w-full items-center justify-center gap-6 rounded-[24px] bg-ink px-4 text-left transition active:scale-[.98]">
+      <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-raised text-[17px] transition group-active:scale-90">${ico('fa-play', 'ml-0.5')}</span>
+      <span class="flex w-[191px] flex-col gap-1 leading-[1.4]"><span class="text-[15px] font-semibold text-inverse">Quick course tour</span><span class="text-xs text-ink-3">4 min</span></span>
+    </button>
+    <div class="grid grid-cols-2 gap-2.5">
+      ${LEARN.map(([ic, tint, t, s], i) => `
+      <button type="button" class="rise flex flex-col items-start gap-2.5 rounded-2xl bg-surface p-4 text-left transition active:scale-[.98]" style="animation-delay:${.04 + i * .05}s">
+        <span class="flex size-10 items-center justify-center rounded-full ${tint} text-[17px]"><i class="${ic.includes('fa-brands') ? ic : 'fa-solid ' + ic}" aria-hidden="true"></i></span>
+        <span class="text-[15px] font-semibold leading-[1.4]">${t}</span>
+        <span class="text-xs leading-[1.4] text-ink-3">${s}</span>
+      </button>`).join('')}
+    </div>
+  </div>` });
 
 /* Yellow service card that can flip to "What's included" */
 function flipCard({ eyebrow, title, desc, meta, bottom, cta, ctaAttrs, includes, flipTitle = 'What’s included', video = true }) {
