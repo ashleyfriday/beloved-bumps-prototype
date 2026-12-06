@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6efe2" />
+  <title>Beloved Bumps · User Testing Prototypes</title>
+
+  <link rel="stylesheet" href="vendor/fonts/fonts.css" />
+  <link rel="stylesheet" href="vendor/fa/all.min.css" />
+
+  <script src="vendor/tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Work Sans"', 'system-ui', 'sans-serif'] },
+          colors: {
+            page: '#f6efe2', surface: '#ece4d4', raised: '#fbf7ef', line: '#ddd3bf',
+            ink: '#1e1c19', 'ink-2': '#4a463f', 'ink-3': '#8a8477', muted: '#b8b1a3', inverse: '#fbf7ef',
+            olive: { DEFAULT: '#a6b06d', soft: '#e1e5c6' },
+            sun: { DEFAULT: '#f5d66e', soft: '#fbeab0' },
+            sky: { DEFAULT: '#b6c8ea', soft: '#dde6f6' },
+            rose: { DEFAULT: '#f3afd6' },
+            mint: '#1f9e8c'
+          },
+          boxShadow: { card: '0 8px 24px rgba(13,26,41,.10)' },
+          keyframes: {
+            fade:  { from: { opacity: 0, transform: 'translateY(6px)' }, to: { opacity: 1, transform: 'none' } },
+            sheet: { from: { transform: 'translateY(100%)' }, to: { transform: 'none' } },
+            scrim: { from: { opacity: 0 }, to: { opacity: 1 } },
+            pop:   { '0%': { transform: 'scale(.6)', opacity: 0 }, '70%': { transform: 'scale(1.08)' }, '100%': { transform: 'scale(1)', opacity: 1 } },
+            fill:  { from: { transform: 'scaleX(0)' }, to: { transform: 'scaleX(1)' } }
+          },
+          animation: {
+            fade: 'fade .25s ease-out', sheet: 'sheet .34s cubic-bezier(.22,.9,.28,1)', scrim: 'scrim .25s ease-out',
+            pop: 'pop .45s ease-out', fill: 'fill 4s linear'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { background: #f6efe2; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Work Sans', system-ui, sans-serif; color: #1e1c19; overscroll-behavior-y: none; }
+    button { font: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    input { font: inherit; }
+    .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+    /* Flip card */
+    .flip { perspective: 1400px; }
+    .flip-inner { display: grid; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,.7,.2,1); }
+    .flip.is-flipped .flip-inner { transform: rotateY(180deg); }
+    .face { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .face.back { transform: rotateY(180deg); }
+    /* ---- Micro-motion: one soft easing everywhere ---- */
+    :root { --ease-soft: cubic-bezier(.22,.9,.28,1); }
+    button.transition, a.transition { transition-duration: .22s; transition-timing-function: var(--ease-soft); }
+    @keyframes screen-in { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+    @keyframes tick { 0% { transform: scale(.4); opacity: 0 } 70% { transform: scale(1.15); opacity: 1 } 100% { transform: scale(1) } }
+    @keyframes seg { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+    /* opacity only: a transform here would trap the fixed tab bar and sheets */
+    .screen-in { animation: screen-in .32s ease-out; }
+    .rise { animation: rise .5s var(--ease-soft) both; }
+    [data-chip][aria-pressed="true"] > .fa-check, .dot { animation: tick .3s var(--ease-soft); }
+    .seg-fill { transform-origin: left; animation: seg .7s var(--ease-soft) .15s both; }
+    .sheet-out { transition: transform .26s cubic-bezier(.5,0,.75,0) !important; transform: translateY(100%) !important; }
+    .scrim-out { transition: opacity .26s ease-in !important; opacity: 0 !important; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+
+<body class="min-h-dvh">
+  <!-- Back to the launcher from anywhere -->
+  <a id="exit" href="#/" class="fixed left-1/2 top-1 z-50 hidden -translate-x-1/2 rounded-full bg-ink/80 px-3 py-1 text-[11px] font-medium text-inverse backdrop-blur">
+    <i class="fa-solid fa-grip text-[10px]" aria-hidden="true"></i> Prototypes</a>
+
+  <!-- App shell: full-bleed on phones, centred 430px column on larger screens -->
+  <div id="app" class="relative mx-auto min-h-dvh w-full max-w-[430px] overflow-x-hidden bg-page md:shadow-[0_0_0_1px_#ddd3bf]">
+    <div id="screen"></div>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script src="js/journey.js"></script>
+  <script src="js/booking.js"></script>
+  <script src="js/listing.js"></script>
+  <script src="js/afterbirth.js"></script>
+  <script>show();</script>
+</body>
+</html>
