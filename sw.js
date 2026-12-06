@@ -1,5 +1,5 @@
 /* Offline support: precache the app shell, then serve from cache and refresh in the background. */
-const CACHE = 'bb-v2';
+const CACHE = 'bb-v13';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'js/core.js', 'js/journey.js', 'js/booking.js', 'js/listing.js', 'js/afterbirth.js',

@@ -99,42 +99,104 @@ STORIES.forEach((s, i) => route(`/ab/story/${i + 1}`, { bg: 'sun', html: () => `
   </div>` }));
 
 /* ---- 4. Home ---- */
-route('/ab/home', { html: () => abPage(`
+/* "For your first days": tall guide cards, 232 × 300 as in the wireframe */
+const FIRST_DAYS = [
+  { ic: 'fa-user-plus', badge: 'bg-surface', card: 'border border-line bg-raised', t: 'Support person guide to the first 72 hours', a: 'Read more', m: '5-min read' },
+  { ic: 'fa-shield-heart', badge: 'bg-rose', card: 'border border-line bg-raised', t: '6 warning signs', a: 'Read more', m: 'For you and Meera' },
+  { ic: 'fa-person-breastfeeding', badge: 'bg-olive', card: 'border border-line bg-raised', t: 'A good start to breastfeeding', a: 'Watch', m: '4-min video' },
+  { ic: 'fa-car-side', badge: 'bg-surface', card: 'border border-line bg-raised', t: 'Car seat safety', a: 'Read more', m: 'By PramFox' }
+];
+const guideCard = g => `
+  <button type="button" class="flex h-[300px] w-[232px] shrink-0 snap-start flex-col items-start gap-3 rounded-[24px] p-5 text-left shadow-[0_10px_24px_rgba(13,27,42,.1)] transition active:scale-[.98] ${g.card}">
+    <span class="flex size-10 items-center justify-center rounded-full ${g.badge} text-[17px]">${ico(g.ic)}</span>
+    <span class="mt-auto text-2xl font-medium leading-[1.25] tracking-[-0.01em]">${g.t}</span>
+    <span class="flex w-full items-center gap-2"><span class="text-[13px] font-medium leading-[1.3]">${g.a}</span><span class="flex-1 text-right text-xs leading-[1.4] ${g.dark ? '' : 'text-ink-3'}">${g.m}</span></span>
+  </button>`;
+
+/* "Your care areas": each area is a basket with its guides tucked in as folders */
+const CARE_AREAS = [
+  { t: 'Your body', s: 'Bleeding, stitches and after-pains', tag: 'Day 1 · 5 guides', href: '#/ab/body', items: [['fa-heart-pulse', 'bg-olive'], ['fa-shield-heart', 'bg-rose']] },
+  { t: 'Your feeding', s: 'First feeds and latch', items: [['fa-heart', 'bg-sky']] },
+  { t: 'Your feelings', s: 'Baby blues and rest', tag: '3 new guides', items: [['fa-comments', 'bg-rose'], ['fa-lightbulb', 'bg-sky']] },
+  { t: 'Your baby', s: 'Sleep, nappies and bath time', items: [['fa-baby', 'bg-sun']] }
+];
+/* folder spots inside the basket, from the wireframe: [left, top, width, height, rotate] */
+/* Paper folder colours: [back + tab, front flap] */
+const FOLDER_TINT = {
+  'bg-olive': ['#cdd39f', '#e1e5c6'], 'bg-rose': ['#f0bfdc', '#f8dcec'],
+  'bg-sky': ['#c3d2ee', '#dde6f6'], 'bg-sun': ['#f3d97f', '#fbeab0']
+};
+/* Where folders stand in the basket, kept fully inside it: [left %, top px, rotate deg] */
+const FOLDER_SPOTS = { 1: [[27, 12, 3]], 2: [[10, 14, -6], [45, 10, 5]] };
+const basket = a => {
+  return `
+  <button type="button" ${a.href ? `data-go="${a.href}"` : ''} class="basket" aria-label="${a.t}: ${a.s}">
+    <span class="basket-art" aria-hidden="true">
+      <span class="basket-inside"></span>
+      ${a.items.map(([ic, tint], i) => {
+        const [l, t, r] = FOLDER_SPOTS[a.items.length][i], [back, flap] = FOLDER_TINT[tint];
+        return `<span class="folder" style="left:${l}%;top:${t}px;rotate:${r}deg;--i:${i};--back:${back};--flap:${flap}">
+          <span class="folder-paper"><span></span><span></span></span>
+          <span class="folder-flap"><span class="flex size-[26px] items-center justify-center rounded-full ${tint} text-[12px]">${ico(ic)}</span></span></span>`;
+      }).join('')}
+      <span class="basket-rim"></span>
+      <span class="basket-body">${'<span></span>'.repeat(6)}</span>
+    </span>
+    <span class="mt-2.5 flex flex-col items-start gap-1 px-0.5">
+      <span class="text-[17px] font-semibold leading-[1.3]">${a.t}</span>
+      <span class="text-xs leading-[1.4] text-ink-2">${a.s}</span>
+      ${a.tag ? `<span class="mt-1 rounded-full bg-surface px-2 py-[3px] text-xs leading-[1.4] text-ink-2">${a.tag}</span>` : ''}
+    </span>
+  </button>`;
+};
+/* Mandy's message: typing dots first, then the message, once per visit to the prototype */
+function mountMandy() {
+  const typing = document.getElementById('mandy-typing'), msg = document.getElementById('mandy-msg');
+  if (!typing || !msg) return;
+  S.mandySeen = true;
+  const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1600;
+  const t = setTimeout(() => {
+    typing.classList.add('typing-out');
+    msg.classList.remove('invisible'); msg.classList.add('msg-in');
+    setTimeout(() => typing.remove(), 250);
+  }, wait);
+  return () => clearTimeout(t);
+}
+function mountDays() {
+  const row = document.getElementById('days'), dots = [...document.querySelectorAll('#days-pager > span')];
+  if (!row) return;
+  const step = 232 + 12;
+  const paint = () => {
+    const i = Math.min(dots.length - 1, Math.round(row.scrollLeft / step));
+    dots.forEach((d, j) => { d.classList.toggle('w-[18px]', j === i); d.classList.toggle('bg-ink', j === i); d.classList.toggle('w-1.5', j !== i); d.classList.toggle('bg-surface', j !== i); });
+  };
+  row.addEventListener('scroll', paint, { passive: true });
+  return () => row.removeEventListener('scroll', paint);
+}
+
+route('/ab/home', { mount: () => { const a = mountDays(), b = mountMandy(); return () => { a && a(); b && b(); }; }, html: () => abPage(`
   <header class="flex items-start justify-between px-6 ${PT}">
     <div><h1 class="text-2xl font-medium leading-tight tracking-[-0.01em]">Hi Priya</h1><p class="mt-1 text-xs text-ink-2">Tue 23 Mar · Day 1 · still in hospital</p></div>
     <div class="flex gap-2"><button type="button" aria-label="Calendar" class="flex size-10 items-center justify-center rounded-full bg-sun text-[16px]">${ico('fa-calendar-check')}</button>
       <button type="button" aria-label="Notifications" class="flex size-10 items-center justify-center rounded-full bg-sky text-[16px]">${ico('fa-bell')}</button></div>
   </header>
   <div class="mt-6 flex items-start gap-3 px-6">${avatar('M')}
-    <div class="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-surface p-3.5">
-      <p class="text-xs"><span class="font-semibold">Mandy</span> <span class="text-ink-3">Your midwife · 9:12 am</span></p>
-      <p class="mt-1.5 text-[15px] leading-[1.45]">Congratulations, Priya! Today is for resting, feeding and getting to know Meera. I’ll visit you once you’re home.</p>
-      <button type="button" data-go="#/ab/day1" class="mt-3 rounded-full bg-ink px-4 py-2.5 text-[15px] font-semibold text-inverse transition active:scale-95">Book home visit</button></div></div>
+    <div class="relative min-w-0 flex-1">
+      ${S.mandySeen ? '' : `<div id="mandy-typing" class="absolute left-0 top-0 flex items-center gap-1 rounded-2xl rounded-tl-md bg-surface px-4 py-3.5" aria-label="Mandy is typing">
+        <span class="typing-dot"></span><span class="typing-dot" style="animation-delay:.15s"></span><span class="typing-dot" style="animation-delay:.3s"></span></div>`}
+      <div id="mandy-msg" class="rounded-2xl rounded-tl-md bg-surface p-3.5 ${S.mandySeen ? '' : 'invisible'}">
+        <p class="text-xs"><span class="font-semibold">Mandy</span> <span class="text-ink-3">Your midwife · 9:12 am</span></p>
+        <p class="mt-1.5 text-[15px] leading-[1.45]">Congratulations, Priya! Today is for resting, feeding and getting to know Meera. I’ll visit you once you’re home.</p>
+        <button type="button" data-go="#/ab/day1" class="mt-3 rounded-full bg-ink px-4 py-2.5 text-[15px] font-semibold text-inverse transition active:scale-95">Book home visit</button></div></div></div>
 
-  <h2 class="mt-6 px-6 text-[17px] font-semibold">For your first days</h2>
-  <div class="no-scrollbar mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-6 px-6">
-    <article class="flex h-[210px] w-[300px] shrink-0 snap-start flex-col rounded-3xl border border-line bg-raised p-4 shadow-card">
-      <span class="flex size-9 items-center justify-center rounded-full bg-surface text-[14px]">${ico('fa-user-plus')}</span>
-      <h3 class="mt-auto text-2xl font-medium leading-[1.2] tracking-[-0.01em]">Support person guide to the first 72 hours</h3>
-      <p class="mt-3 flex justify-between text-xs"><span class="font-semibold">Read more</span><span class="text-ink-3">5-min read</span></p></article>
-    <article class="flex h-[210px] w-[300px] shrink-0 snap-start flex-col rounded-3xl bg-surface p-4">
-      <span class="flex size-9 items-center justify-center rounded-full bg-rose text-[14px]">${ico('fa-shield-heart')}</span>
-      <h3 class="mt-auto text-2xl font-medium leading-[1.2] tracking-[-0.01em]">6 warning signs to know</h3>
-      <p class="mt-3 flex justify-between text-xs"><span class="font-semibold">Read more</span><span class="text-ink-3">For you both</span></p></article>
+  <h2 class="mt-6 px-6 text-[17px] font-semibold leading-[1.3]">For your first days</h2>
+  <div id="days" class="no-scrollbar mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-6 px-6 pb-3.5 pt-1">
+    ${FIRST_DAYS.map(guideCard).join('')}
   </div>
-  <div class="mt-3 flex justify-center gap-1.5"><span class="h-1.5 w-5 rounded-full bg-ink"></span>${'<span class="size-1.5 rounded-full bg-muted"></span>'.repeat(4)}</div>
+  <div id="days-pager" class="flex justify-center gap-1.5">${FIRST_DAYS.map((_, i) => `<span class="h-1.5 rounded-[3px] transition-all duration-300 ${i ? 'w-1.5 bg-surface' : 'w-[18px] bg-ink'}"></span>`).join('')}</div>
 
-  <h2 class="mt-6 text-center text-[17px] font-semibold">Your care areas</h2>
-  <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 px-6">
-    ${[['Your body', 'Bleeding, stitches and after-pains', 'Day 1 · 5 guides', ['fa-heart-pulse', 'bg-olive'], '#/ab/body'],
-       ['Feeding', 'First feeds and latch', '', ['fa-heart', 'bg-sky']],
-       ['Your feelings', 'Baby blues and rest', '3 new guides', ['fa-comments', 'bg-rose']],
-       ['Meera', 'Sleep, nappies and bath time', '', ['fa-seedling', 'bg-sun']]].map(([t, s, tag, , href]) => `
-    <button type="button" ${href ? `data-go="${href}"` : ''} class="relative mt-2 flex min-h-[124px] flex-col justify-end rounded-2xl bg-surface p-3.5 text-left transition active:scale-[.98]">
-      <span class="absolute inset-x-2 -top-2 -z-10 h-6 rounded-t-2xl bg-surface/70"></span>
-      ${tag ? `<span class="mb-2 self-start rounded-full bg-raised px-2.5 py-1 text-[11px]">${tag}</span>` : ''}
-      <span class="text-[15px] font-semibold leading-[1.3]">${t}</span><span class="mt-0.5 text-xs leading-[1.4] text-ink-2">${s}</span></button>`).join('')}
-  </div>
+  <h2 class="mt-6 text-center text-[17px] font-semibold leading-[1.3]">Your care areas</h2>
+  <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 px-6">${CARE_AREAS.map(basket).join('')}</div>
   ${msgRow()}`, 'home') });
 
 /* ---- 5. Your body (guides) ---- */
@@ -220,7 +282,13 @@ const pathPage = () => `
 route('/ab/path', { html: pathPage });
 
 /* ---- 7. Day 1 sheet over the path ---- */
-const dayCard = (t, s, tint) => `<button type="button" class="flex min-h-[110px] flex-col justify-end rounded-2xl bg-surface p-3.5 text-left transition active:scale-[.98]"><span class="text-xl font-medium leading-[1.2]">${t}</span><span class="mt-1 text-xs leading-[1.4] text-ink-2">${s}</span></button>`;
+/* Day 1 care areas: same baskets as Home, with the guides for day 1 */
+const DAY1_AREAS = [
+  { t: 'Your body', s: 'Bleeding, after-pains, your first wee and more', tag: '4 guides', href: '#/ab/body', items: [['fa-heart-pulse', 'bg-olive'], ['fa-shield-heart', 'bg-rose']] },
+  { t: 'Your feeding', s: 'First feeds, however you feed', tag: '2 guides', items: [['fa-heart', 'bg-sky']] },
+  { t: 'Your mind', s: 'Big feelings in the first 72 hours', tag: '1 guide', items: [['fa-comments', 'bg-rose']] },
+  { t: 'Your baby', s: 'Her first nappies, how she sleeps and keeping her warm', tag: '3 guides', items: [['fa-baby', 'bg-sun'], ['fa-moon', 'bg-sky']] }
+];
 route('/ab/day1', { keepScroll: true, html: () => {
   const c = S.checklist, n = Object.values(c).filter(Boolean).length;
   const item = (key, t, s, btn) => `
@@ -251,10 +319,7 @@ route('/ab/day1', { keepScroll: true, html: () => {
       </div>
 
       <h2 class="mt-6 text-[17px] font-semibold">Your care areas</h2><p class="text-xs text-ink-2">What to read on day 1, for each of you</p>
-      <div class="mt-3 grid grid-cols-2 gap-2.5">
-        ${dayCard('Your body', 'Bleeding, after-pains, your first wee and more · 4 guides')}${dayCard('Feeding', 'First feeds, however you feed · 2 guides')}
-        ${dayCard('Your mind', 'Big feelings in the first 72 hours · 1 guide')}${dayCard('Meera', 'Her first nappies, how she sleeps and keeping her warm · 3 guides')}
-      </div>
+      <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-5">${DAY1_AREAS.map(basket).join('')}</div>
       <button type="button" class="mt-4 flex w-full items-center gap-3 rounded-2xl border border-line bg-raised p-3.5 text-left">
         <span class="flex -space-x-2"><span class="flex size-9 items-center justify-center rounded-full border-2 border-raised bg-[#5b564c] text-[13px] text-white">M</span><span class="flex size-9 items-center justify-center rounded-full border-2 border-raised bg-surface text-[13px]">L</span></span>
         <span class="min-w-0 flex-1"><span class="block text-[15px] font-semibold leading-[1.3]">Message a midwife</span><span class="block text-xs text-ink-2">On WhatsApp · 8 am to 8 pm</span></span>${ico('fa-chevron-right', 'text-[14px]')}</button>

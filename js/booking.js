@@ -33,8 +33,8 @@ route('/', {
 });
 
 /* ---------- Shared bits for service pages ---------- */
-const reviewsCard = (title = 'Not sure?') => `
-  <button type="button" class="mx-6 mt-4 flex w-[calc(100%-48px)] items-center gap-3 rounded-2xl border border-line bg-raised p-3.5 text-left">
+const reviewsCard = (title = 'Not sure?', from = 'an') => `
+  <button type="button" data-go="#/reviews?from=${from}" class="transition active:scale-[.99] mx-6 mt-4 flex w-[calc(100%-48px)] items-center gap-3 rounded-2xl border border-line bg-raised p-3.5 text-left">
     <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sun text-[16px]">${ico('fa-star')}</span>
     <span class="min-w-0 flex-1"><span class="block text-[15px] font-semibold leading-[1.4]">${title}</span><span class="block text-xs leading-[1.4] text-ink-3">Hear from other parents</span></span>
     ${ico('fa-chevron-right', 'text-[13px] text-ink-3')}
@@ -73,6 +73,84 @@ route('/learn', { html: () => `
     </div>
   </div>` });
 
+/* ---------- Not sure? · Hear from other parents ---------- */
+const STORIES_V = [
+  ['bg-rose', 'fa-person-pregnant', 'Mother interview', '4:12', '“I stopped dreading the birth”', 'Mei · first baby'],
+  ['bg-sky', 'fa-comments', 'Couple interview', '3:05', '“Dev finally knew how to help”', 'Ananya & Dev · first baby'],
+  ['bg-olive', 'fa-baby', 'Mother interview', '5:40', '“Feeding was what I needed most”', 'Sarah · second baby'],
+  ['bg-sun', 'fa-user-doctor', 'From our midwives', '2:30', 'What we cover in 4 Saturdays', 'Midwife Joanne']
+];
+const REVIEWS = [
+  { n: 'Meera K.', a: 'M', c: 'bg-rose', who: 'First baby · 34 weeks at the course', when: '2 weeks ago', tags: 'first',
+    t: 'I was scared of the birth and didn’t know what to ask. By week two I had a plan and real questions for my doctor. The midwife never made us feel silly.', v: 'March' },
+  { n: 'James T.', a: 'J', c: 'bg-sky', who: 'Partner · first baby', when: '1 month ago', tags: 'first partners feeding',
+    t: 'I went because my wife asked me to. I left knowing what to actually do in labour, and how to help at 3 am with feeding. Worth every Saturday.', v: 'February' },
+  { n: 'Aisha R.', a: 'A', c: 'bg-olive', who: 'Second baby', when: '2 months ago', tags: 'feeding',
+    t: 'My first birth was a blur. This time the feeding session alone was worth it. Small group, lots of time for our questions.', v: 'January' }
+];
+const reviewChip = (key, label, count, on) => `
+  <button type="button" data-rfilter="${key}" aria-pressed="${on}" class="flex items-center gap-1.5 rounded-full border border-line bg-raised px-3.5 py-2 text-[13px] leading-none transition active:scale-95 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-inverse">
+    ${label}${count ? `<span class="text-xs font-normal text-line">${count}</span>` : ''}</button>`;
+route('/reviews', { html: () => {
+  const from = (location.hash.split('from=')[1] || 'an') === 'cc' ? 'Continuity of Care' : 'Antenatal course';
+  return `
+  <div class="flex flex-col gap-7 px-6 pb-[max(24px,env(safe-area-inset-bottom))] ${PT}">
+    <header class="flex items-center gap-3">${backBtn()}<span class="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink-2">${from}</span></header>
+
+    <section class="flex flex-col gap-2">
+      <h1 class="text-2xl font-medium leading-[1.2]">Hear from other parents</h1>
+      <p class="text-[15px] leading-[1.45] text-ink-2">Real stories from parents who did the 4-week course. Have a watch, have a read, take your time.</p>
+    </section>
+
+    <section class="flex flex-col gap-3.5">
+      <div class="flex items-end justify-between gap-3"><h2 class="text-[17px] font-semibold leading-[1.3]">Watch their stories</h2><button type="button" class="text-[13px] font-medium text-ink-2 transition active:opacity-60">See all</button></div>
+      <div class="no-scrollbar -mx-6 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-6 px-6">
+        ${STORIES_V.map(([bg, ic, tag, dur, t, who], i) => `
+        <button type="button" class="group flex w-[200px] shrink-0 snap-start flex-col gap-2 text-left">
+          <span class="relative flex size-[200px] items-center justify-center overflow-hidden rounded-[20px] ${bg} transition group-active:scale-[.98]">
+            <i class="fa-solid ${ic} text-[96px] text-ink/15" aria-hidden="true"></i>
+            <span class="absolute flex size-[52px] items-center justify-center rounded-full bg-raised text-[18px] shadow-card transition duration-300 group-hover:scale-105 group-active:scale-90">${ico('fa-play', 'ml-1')}</span>
+            <span class="absolute left-3 top-3 rounded-[10px] bg-raised px-2 py-1 text-[11px] font-semibold">${tag}</span>
+            <span class="absolute bottom-3 left-3 rounded-[10px] bg-ink/85 px-2 py-1 text-[11px] font-semibold text-inverse">${dur}</span>
+          </span>
+          <span class="text-[15px] font-semibold leading-[1.3]">${t}</span>
+          <span class="text-xs text-[#7a7366]">${who}</span>
+        </button>`).join('')}
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-3.5">
+      <div class="flex items-end justify-between gap-3"><h2 class="text-[17px] font-semibold leading-[1.3]">What parents wrote</h2><span class="text-[13px] font-medium text-ink-2">Most recent</span></div>
+      <div class="flex flex-wrap gap-2">${reviewChip('all', 'All', '212', true)}${reviewChip('first', 'First baby')}${reviewChip('partners', 'Partners')}${reviewChip('feeding', 'Feeding')}</div>
+      ${REVIEWS.map(r => `
+      <article data-tags="${r.tags}" class="review flex flex-col gap-3 rounded-2xl border border-line bg-raised p-4">
+        <div class="flex items-center gap-3"><span class="flex size-10 shrink-0 items-center justify-center rounded-full ${r.c} text-[15px] font-semibold">${r.a}</span>
+          <span class="min-w-0 flex-1"><span class="block text-[15px] font-semibold">${r.n}</span><span class="mt-0.5 block text-xs text-[#7a7366]">${r.who}</span></span></div>
+        <div class="flex items-center gap-2"><span class="flex gap-0.5 text-[13px]" aria-label="5 out of 5 stars">${ico('fa-star').repeat(5)}</span><span class="text-xs text-[#7a7366]">${r.when}</span></div>
+        <p class="text-[14px] leading-[1.5]">${r.t}</p>
+        <p class="flex items-center gap-1.5 text-xs text-[#7a7366]">${ico('fa-circle-check', 'text-[13px] text-[#7d8a3f]')}Verified booking · Took the ${r.v} course</p>
+      </article>`).join('')}
+      <button type="button" class="flex h-14 w-full items-center justify-center rounded-2xl border-[1.5px] border-line bg-raised text-[17px] font-semibold transition active:scale-[.98]">Read all 32 reviews</button>
+    </section>
+
+    <button type="button" class="flex h-[72px] w-full items-center gap-3 rounded-2xl border border-line bg-raised py-3.5 pl-3.5 pr-3 text-left transition active:scale-[.99]">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sun text-[20px]">${icb('fa-whatsapp')}</span>
+      <span class="min-w-0 flex-1 leading-[1.4]"><span class="block text-[15px] font-semibold">Still not sure?</span><span class="block text-xs text-ink-3">Chat to a midwife on WhatsApp. Free, no pressure.</span></span>
+      ${ico('fa-chevron-right', 'text-[13px] text-ink-3')}</button>
+  </div>`;
+} });
+/* Review filters: show matching reviews, softly */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-rfilter]'); if (!b) return;
+  const k = b.dataset.rfilter;
+  document.querySelectorAll('[data-rfilter]').forEach(c => c.setAttribute('aria-pressed', c === b));
+  document.querySelectorAll('.review').forEach(r => {
+    const show = k === 'all' || r.dataset.tags.split(' ').includes(k);
+    r.hidden = !show;
+    if (show) { r.classList.remove('rise'); void r.offsetWidth; r.classList.add('rise'); }
+  });
+});
+
 /* Yellow service card that can flip to "What's included" */
 function flipCard({ eyebrow, title, desc, meta, bottom, cta, ctaAttrs, includes, flipTitle = 'What’s included', video = true }) {
   return `
@@ -100,7 +178,7 @@ function flipCard({ eyebrow, title, desc, meta, bottom, cta, ctaAttrs, includes,
     </div>
   </div>`;
 }
-const priceLine = (t = 'SGD ___') => `<p class="text-2xl font-medium leading-tight">${t}</p>`;
+const priceLine = (t = PRICE.continuity) => `<p class="text-2xl font-medium leading-tight">${t}</p>`;
 
 /* ---------- Care package (Continuity of Care) ---------- */
 const ccPackagePage = () => page(`
@@ -112,16 +190,16 @@ const ccPackagePage = () => page(`
     bottom: priceLine(), cta: 'Book now', ctaAttrs: 'data-go="#/cc/pay"',
     includes: ['4-week antenatal course, with Arjun', '2 virtual consultations, 45 min each', 'Midwife and lactation home visits']
   })}
-  ${reviewsCard()}
+  ${reviewsCard('Not sure?', 'cc')}
   ${learnMore()}`);
 
 const payRows = rows => `<div class="flex flex-col gap-3 rounded-2xl bg-surface p-4">${rows.map(([ic, t]) => `
   <div class="flex items-center gap-3 text-[15px]">${ico(ic, 'w-5 text-center text-[16px]')}<span>${t}</span></div>`).join('')}</div>`;
-const paySheet = (title, label, rows, btn, attrs, close) => sheet(`
+const paySheet = (title, label, rows, btn, attrs, close, total) => sheet(`
   <h2 class="text-xl font-semibold leading-tight">${title}</h2>
   <p class="mt-3 text-[13px] text-ink-2">${label}</p>
   <div class="mt-2">${payRows(rows)}</div>
-  <div class="mt-4 flex items-baseline justify-between border-t border-line pt-3"><span class="text-[13px] font-semibold text-ink-2">Total</span><span class="text-xl font-semibold">SGD ___</span></div>
+  <div class="mt-4 flex items-baseline justify-between border-t border-line pt-3"><span class="text-[13px] font-semibold text-ink-2">Total</span><span class="text-xl font-semibold">${total}</span></div>
   <div class="mt-4">${btnDark(btn, attrs)}</div>
   ${linkBtn('Other ways to pay')}`, close);
 
@@ -130,7 +208,7 @@ route('/cc/pay', {
   keepScroll: true,
   html: () => ccPackagePage() + paySheet('Continuity of Care', 'Your package',
     [['fa-user-plus', 'For Priya and Arjun'], ['fa-calendar-days', 'From now until 6 weeks after birth'], ['fa-circle-check', 'Plan each service from your journey']],
-    'PayNOW', 'data-replace="#/cc/success"', 'back')
+    'PayNOW', 'data-replace="#/cc/success"', 'back', PRICE.continuity)
 });
 
 function successPage({ title, text, rows, primary, secondary }) {
@@ -191,7 +269,7 @@ route('/cc/booked', { html: () => page(`
     bottom: priceLine('You’re booked'), cta: 'View my package', ctaAttrs: 'data-go="#/cc/my"',
     includes: ['4-week antenatal course, with Arjun', '2 virtual consultations, 45 min each', 'Midwife and lactation home visits']
   })}
-  ${reviewsCard('Mothers love beloved bumps')}
+  ${reviewsCard('Mothers love beloved bumps', 'cc')}
   ${learnMore()}`) });
 
 const segs = (n, done = 0) => `<div class="flex gap-1.5">${Array.from({ length: n }, (_, i) => `<span class="h-1 flex-1 rounded-full ${i < done ? 'bg-ink' : 'bg-ink/15'}"></span>`).join('')}</div>`;
@@ -299,7 +377,7 @@ const anCoursePage = () => page(`
     eyebrow: 'Starts from week 32', title: '4-week antenatal course',
     desc: 'A 4-week course for you and Arjun. Birth, feeding and the first weeks at home.',
     meta: '4 Saturdays · BB Studio',
-    bottom: priceLine('SGD 999'), cta: 'Book now', ctaAttrs: 'data-go="#/an/dates"',
+    bottom: priceLine(PRICE.course4), cta: 'Book now', ctaAttrs: 'data-go="#/an/dates"',
     includes: ['4 sessions with Laura, your midwife', 'Course booklet and class videos', 'Your partner, Arjun, joins free'], video: false
   })}
   ${reviewsCard()}
@@ -309,11 +387,11 @@ route('/an/dates', { keepScroll: true, html: () => anCoursePage() + sheet(`
   <h2 class="text-xl font-semibold leading-tight">4-week antenatal course</h2>
   <p class="mt-3 mb-2 text-[13px] text-ink-2">Choose your dates</p>
   <div class="flex flex-col gap-2.5" role="radiogroup">${DATES.map((d, i) => radioCard('dates', i, i === S.dateIdx, d.t, d.s)).join('')}</div>
-  <div class="mt-4 flex items-baseline justify-between border-t border-line pt-3"><span class="text-[13px] font-semibold text-ink-2">Total</span><span class="text-xl font-semibold">SGD ___</span></div>
+  <div class="mt-4 flex items-baseline justify-between border-t border-line pt-3"><span class="text-[13px] font-semibold text-ink-2">Total</span><span class="text-xl font-semibold">${PRICE.course4}</span></div>
   <div class="mt-4">${btnDark('Continue', 'data-replace="#/an/pay"')}</div>`) });
 route('/an/pay', { keepScroll: true, html: () => anCoursePage() + paySheet('4-week antenatal course', 'Your booking',
   [['fa-calendar-days', `${DATES[S.dateIdx].t} · ${DATES[S.dateIdx].time}`], ['fa-location-dot', 'BB Studio, Redhill'], ['fa-user-plus', 'For Priya and Arjun']],
-  'PayNow', 'data-replace="#/an/success"', 'back') });
+  'PayNow', 'data-replace="#/an/success"', 'back', PRICE.course4) });
 route('/an/success', { html: () => successPage({
   title: 'Payment successful',
   text: 'You’re booked. Now a few questions so your midwife can get ready. It takes about 3 minutes.',

@@ -12,6 +12,23 @@ const S = {
   checklist: { home: false, skin: true, questions: false }
 };
 
+/* Service rates (one place to change prices) */
+const PRICE = {
+  continuity: 'S$1,305',   // Continuity Care Pathway
+  parenthood: 'S$1,345',   // Preparing for Parenthood
+  course4: 'S$825',        // 4-Week Course + Postnatal
+  course2: 'S$620',        // 2-Week Course
+  csection: 'S$620',       // C-Section Course + Lactation
+  activeBirth: 'S$260',    // Active birth
+  privateAntenatal: 'S$475',
+  privateCsection: 'S$475'
+};
+/* Package savings shown on package cards */
+const SAVE = {
+  continuity: 'Save S$196 · 15% off',
+  parenthood: 'Save S$202 · 15% off'
+};
+
 const ico = (c, x = '') => `<i class="fa-solid ${c} ${x}" aria-hidden="true"></i>`;
 const icb = (c, x = '') => `<i class="fa-brands ${c} ${x}" aria-hidden="true"></i>`;
 const PT = 'pt-[calc(max(16px,env(safe-area-inset-top))+14px)]';
