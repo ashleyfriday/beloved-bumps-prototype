@@ -1,5 +1,6 @@
-/* Offline support: precache the app shell, then serve from cache and refresh in the background. */
-const CACHE = 'bb-v13';
+/* Offline support: always try the network first so people get the newest version;
+   fall back to the saved copy only when offline. */
+const CACHE = 'bb-v14';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'js/core.js', 'js/journey.js', 'js/booking.js', 'js/listing.js', 'js/afterbirth.js',
@@ -17,9 +18,12 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.open(CACHE).then(async cache => {
-    const cached = await cache.match(e.request, { ignoreSearch: true });
-    const fresh = fetch(e.request).then(res => { if (res.ok) cache.put(e.request, res.clone()); return res; }).catch(() => cached);
-    return cached || fresh;
-  }));
+  e.respondWith(
+    fetch(e.request, { cache: 'no-cache' })
+      .then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || caches.match('index.html')))
+  );
 });
