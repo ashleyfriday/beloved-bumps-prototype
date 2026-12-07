@@ -43,7 +43,7 @@ const WEEKS = {
   24: { t: 'Glucose test window opens',s: 'Usually offered between 24 and 28 weeks.',     b: 'Watch the video',tiles: [T.glucose, T.midwife, T.read, T.resources] },
   25: { t: 'Sleep and back comfort',   s: 'Simple positions that help you rest.',         b: 'See tips',       tiles: [T.read, T.midwife, T.video, T.resources] },
   26: { t: 'Book your antenatal course', s: 'Courses start at 32 weeks and usually fill by 28.', b: 'View Course', go: '#/an/course',
-        front: { t: 'Time to book your antenatal programme', s: 'Your partner may feel the kicks now. Programmes start at 32 weeks and often fill by 28, so now is a good time to book yours.', b: 'View course' },
+        front: { t: 'Time to book your antenatal programme', s: 'Programmes start at 32 weeks and often fill by 28, so now is a good time to book yours.', b: 'View course' },
         tiles: [T.glucose, T.courses, T.midwife, T.resources] },
   27: { t: 'Plan your hospital tour',  s: 'Many units run tours from now on.',            b: 'Find a tour',    tiles: [T.read, T.courses, T.midwife, T.resources] },
   28: { t: 'Third trimester begins',   s: 'What changes, and what to look out for.',      b: 'Read more',      tiles: [T.read, T.courses, T.midwife, T.resources] },
