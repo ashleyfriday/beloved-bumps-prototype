@@ -9,7 +9,8 @@ const S = {
   dateIdx: 0,                       // chosen antenatal course dates
   consult: { 1: null, 2: null },    // chosen consultation slot per consult
   gender: 'girl',
-  checklist: { home: false, skin: true, questions: false }
+  checklist: { home: false, skin: true, questions: false },
+  flipped: {}                       // journey weeks left on their back side (until reload)
 };
 
 /* Service rates (one place to change prices) */
@@ -163,7 +164,12 @@ document.addEventListener('click', e => {
   if (t.dataset.replace) { location.replace(t.dataset.replace); return; }
   if (t.dataset.go) { location.hash = t.dataset.go; return; }
 
-  if (t.dataset.flip !== undefined) { t.closest('.flip').classList.toggle('is-flipped'); return; }
+  if (t.dataset.flip !== undefined) {
+    const card = t.closest('.flip'), flipped = card.classList.toggle('is-flipped');
+    card.querySelectorAll('.face').forEach(f => (f.inert = f.classList.contains('back') !== flipped));  // hidden side can't be focused
+    if (card.dataset.card) S.flipped[card.dataset.card] = flipped;
+    return;
+  }
 
   if (t.dataset.chip) {
     if (t.dataset.mode === 'single') {

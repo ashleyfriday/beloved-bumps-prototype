@@ -40,11 +40,11 @@ const reviewsCard = (title = 'Not sure?', from = 'an') => `
     ${ico('fa-chevron-right', 'text-[13px] text-ink-3')}
   </button>`;
 
-const learnMore = () => `
+const learnMore = (from = 'an') => `
   <div class="mt-6 flex items-baseline justify-between px-6"><h2 class="text-[17px] font-semibold">Learn more</h2><button type="button" data-go="#/learn" class="text-[13px] text-ink-2 transition active:opacity-60">View more</button></div>
   <div class="mt-3 grid grid-cols-2 gap-2.5 px-6">
-    ${[['fa-book-open', 'bg-sky', 'Course tour'], ['fa-comments', 'bg-rose', 'Coffee morning']].map(([ic, tint, t]) => `
-    <button type="button" data-go="#/learn" class="flex h-[102px] flex-col justify-between rounded-2xl bg-surface p-3.5 text-left transition active:scale-[.98]">
+    ${[['fa-book-open', 'bg-sky', 'Course tour', `#/tour?from=${from}`], ['fa-comments', 'bg-rose', 'Coffee morning', `#/coffee?from=${from}`]].map(([ic, tint, t, href]) => `
+    <button type="button" data-go="${href}" class="flex h-[102px] flex-col justify-between rounded-2xl bg-surface p-3.5 text-left transition active:scale-[.98]">
       <span class="flex size-10 items-center justify-center rounded-full ${tint} text-[16px]">${ico(ic)}</span>
       <span class="text-[15px] font-semibold leading-[1.3]">${t}</span></button>`).join('')}
   </div>`;
@@ -59,13 +59,13 @@ const LEARN = [
 route('/learn', { html: () => `
   <div class="flex min-h-dvh flex-col gap-4 px-6 pb-12 ${PT}">
     <header class="flex items-center gap-2.5">${backBtn('!size-9 !text-[15px]')}<span class="min-w-0 flex-1 text-[13px] font-medium leading-[1.3] text-ink-2">Learn more</span></header>
-    <button type="button" class="group flex h-[117px] w-full items-center justify-center gap-6 rounded-[24px] bg-ink px-4 text-left transition active:scale-[.98]">
+    <button type="button" data-go="#/tour" class="group flex h-[117px] w-full items-center justify-center gap-6 rounded-[24px] bg-ink px-4 text-left transition active:scale-[.98]">
       <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-raised text-[17px] transition group-active:scale-90">${ico('fa-play', 'ml-0.5')}</span>
       <span class="flex w-[191px] flex-col gap-1 leading-[1.4]"><span class="text-[15px] font-semibold text-inverse">Quick course tour</span><span class="text-xs text-ink-3">4 min</span></span>
     </button>
     <div class="grid grid-cols-2 gap-2.5">
       ${LEARN.map(([ic, tint, t, s], i) => `
-      <button type="button" class="rise flex flex-col items-start gap-2.5 rounded-2xl bg-surface p-4 text-left transition active:scale-[.98]" style="animation-delay:${.04 + i * .05}s">
+      <button type="button" ${t === 'Coffee morning' ? 'data-go="#/coffee"' : ''} class="rise flex flex-col items-start gap-2.5 rounded-2xl bg-surface p-4 text-left transition active:scale-[.98]" style="animation-delay:${.04 + i * .05}s">
         <span class="flex size-10 items-center justify-center rounded-full ${tint} text-[17px]"><i class="${ic.includes('fa-brands') ? ic : 'fa-solid ' + ic}" aria-hidden="true"></i></span>
         <span class="text-[15px] font-semibold leading-[1.4]">${t}</span>
         <span class="text-xs leading-[1.4] text-ink-3">${s}</span>
@@ -191,7 +191,7 @@ const ccPackagePage = () => page(`
     includes: ['4-week antenatal course, with Arjun', '2 virtual consultations, 45 min each', 'Midwife and lactation home visits']
   })}
   ${reviewsCard('Not sure?', 'cc')}
-  ${learnMore()}`);
+  ${learnMore('cc')}`);
 
 const payRows = rows => `<div class="flex flex-col gap-3 rounded-2xl bg-surface p-4">${rows.map(([ic, t]) => `
   <div class="flex items-center gap-3 text-[15px]">${ico(ic, 'w-5 text-center text-[16px]')}<span>${t}</span></div>`).join('')}</div>`;
@@ -266,11 +266,11 @@ route('/cc/booked', { html: () => page(`
     eyebrow: 'Your package · Active', title: 'Continuity of Care',
     desc: 'The same midwife team for you and Arjun, from pregnancy to your first weeks at home.',
     meta: 'Bought 12 Nov · 1 of 6 services planned',
-    bottom: priceLine('You’re booked'), cta: 'View my package', ctaAttrs: 'data-go="#/cc/my"',
+    bottom: startsLine('Sat 19 Dec', 'in 5 wks'), cta: 'View my package', ctaAttrs: 'data-go="#/cc/my"',
     includes: ['4-week antenatal course, with Arjun', '2 virtual consultations, 45 min each', 'Midwife and lactation home visits']
   })}
   ${reviewsCard('Mothers love beloved bumps', 'cc')}
-  ${learnMore()}`) });
+  ${learnMore('cc')}`) });
 
 const segs = (n, done = 0) => `<div class="flex gap-1.5">${Array.from({ length: n }, (_, i) => `<span class="h-1 flex-1 rounded-full ${i < done ? 'bg-ink' : 'bg-ink/15'}"></span>`).join('')}</div>`;
 const SLOTS = ['Thu 26 Nov, 10 am', 'Sat 28 Nov, 2 pm'];
@@ -297,7 +297,7 @@ const myPackage = () => {
         <button type="button" data-go="#/course" class="rounded-xl bg-raised px-4 py-2.5 text-[15px] font-semibold">View course</button></div>
     </section>
     <div class="mt-2 grid grid-cols-2 gap-2">${consultTile(1, 'bg-sun')}${consultTile(2, 'bg-sky')}</div>
-    <button type="button" class="mt-2 flex w-full items-center gap-3 rounded-2xl border border-line bg-raised p-3.5 text-left">
+    <button type="button" data-go="#/coffee?from=cc" class="mt-2 flex w-full items-center gap-3 rounded-2xl border border-line bg-raised p-3.5 text-left">
       <span class="flex size-9 items-center justify-center rounded-full bg-rose text-[14px]">${ico('fa-heart')}</span>
       <span><span class="block text-[15px] font-semibold leading-[1.3]">Coffee mornings</span><span class="block text-xs text-ink-2">Every week · drop in</span></span></button>
     <div class="mt-2 grid grid-cols-2 gap-2">${locked('Midwife home visit', 'bg-olive')}${locked('Lactation visit', 'bg-sun')}</div>
@@ -426,16 +426,24 @@ route('/an/step4', step(4, 'How you’re doing', 'How are you doing?', '', `
   ${q('In the past 2 weeks, have you felt down or hopeless?')}${chips('down', freq, 'Not at all')}
   ${q('And nervous, anxious or on edge?')}${chips('edge', freq, 'Some days')}
   <div class="mt-5 flex items-center gap-3 rounded-2xl bg-surface p-4 text-[15px] text-ink-2">${ico('fa-lock', 'text-[15px]')}Only your midwife sees these answers.</div>`, '#/an/booked', 'Send to my midwife'));
-/* last step should replace history so Back from "booked" doesn't re-open the form */
-routes['/an/step4'].html = (orig => () => orig().replace('data-go="#/an/booked"', 'data-replace="#/an/booked"'))(routes['/an/step4'].html);
+/* last step opens a success sheet over the form instead of navigating, so the answers stay as chosen behind it */
+routes['/an/step4'].html = (orig => () => orig().replace('data-go="#/an/booked"', 'data-do="sent"'))(routes['/an/step4'].html);
+/* every way out replaces history, so Back from "booked" doesn't re-open the form */
+const sentSheet = () => sheet(`
+  <div class="mx-auto flex size-[72px] items-center justify-center rounded-full bg-ink text-[26px] text-inverse animate-pop">${ico('fa-check')}</div>
+  <h2 class="mt-4 text-center text-2xl font-medium leading-tight tracking-[-0.01em]">Your session is booked</h2>
+  <p class="mx-auto mt-2 max-w-[300px] text-center text-[15px] leading-[1.45] text-ink-2">The information you shared is saved. Only your midwife sees it.</p>
+  <div class="mt-5 rounded-[20px] bg-surface p-4">${infoRow('fa-calendar-days', DATES[S.dateIdx].t, `${DATES[S.dateIdx].short} · BB Studio`)}</div>
+  <div class="mt-5">${btnDark('View my course', 'data-replace="#/an/booked"')}</div>`, '#/an/booked').replace('data-go="#/an/booked"', 'data-replace="#/an/booked"');
 
+const startsLine = (date, countdown) => `<div class="flex items-center justify-between gap-3">${priceLine(`Starts ${date}`)}<span class="shrink-0 rounded-full bg-raised px-2.5 py-[5px] text-xs font-semibold leading-[1.3]">${countdown}</span></div>`;
 route('/an/booked', { html: () => page(`
   ${topbar('Antenatal courses', { wa: true })}
   ${flipCard({
     eyebrow: 'Your course · Booked', title: '4-week antenatal course',
     desc: 'A 4-week course for you and Arjun. Birth, feeding and the first weeks at home.',
     meta: `${DATES[S.dateIdx].t.replace(' to ', ' to ')} · ${DATES[S.dateIdx].time} · BB Studio`,
-    bottom: priceLine('You’re booked'), cta: 'View my course', ctaAttrs: 'data-go="#/course"',
+    bottom: startsLine(DATES[S.dateIdx].t.split(' to ')[0], 'in 3 wks'), cta: 'View my course', ctaAttrs: 'data-go="#/course"',
     includes: ['4 sessions with Laura, your midwife', 'Course booklet and class videos', 'Your partner, Arjun, joins free'], video: false
   })}
   ${reviewsCard('Mothers love beloved bumps')}
@@ -453,6 +461,7 @@ route('/an/booked', { html: () => page(`
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-do]'); if (!b) return;
   const [act, arg] = b.dataset.do.split(':');
+  if (act === 'sent') screen.insertAdjacentHTML('beforeend', sentSheet());
   if (act === 'consult') {
     const sel = document.querySelector('[data-radio="consult"][aria-checked="true"]');
     S.consult[arg] = sel ? +sel.dataset.val : 0;
