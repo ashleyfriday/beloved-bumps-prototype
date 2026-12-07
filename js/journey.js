@@ -26,10 +26,10 @@ const NO_CONTENT = new Set([24, 30]);                  // weeks without a dot in
 
 // Tile building blocks: [icon, tint, title, sub]
 const T = {
-  glucose:  ['fa-heart-pulse',   'bg-sun',      'Glucose test',   '3-min video'],
-  courses:  ['fa-calendar-check','bg-sky',      'Courses',        '3 to book'],
+  glucose:  ['fa-heart-pulse',   'bg-sun',      'Glucose test',   '3-min video', false, 'data-toast="Opens video"'],
+  courses:  ['fa-calendar-check','bg-sky',      'Courses',        'View all',    false, 'data-go="#/listing"'],
   midwife:  ['fa-whatsapp fa-brands', 'bg-rose', 'Ask a midwife', 'On WhatsApp'],
-  resources:['fa-book-open',     'bg-olive',    'Resources',      '2 new'],
+  resources:['fa-book-open',     'bg-olive',    'Resources',      '2 new',       false, 'data-toast="Opens resources"'],
   labour:   ['fa-book-open',     'bg-sun',      'Labour stages',  '5-min video'],
   booklet:  ['fa-lock',          'bg-sky',      'Course booklet', 'Opens once booked', true],
   kicks:    ['fa-heart-pulse',   'bg-olive',    'Baby’s kicks',   'Read more'],
@@ -94,10 +94,10 @@ const state = {
 /* ---------- Templates ---------- */
 const icon = (cls, extra = '') => `<i class="fa-solid ${cls} ${extra}" aria-hidden="true"></i>`;
 
-function tile([ic, tint, title, sub, locked]) {
+function tile([ic, tint, title, sub, locked, attrs = '']) {
   const faIcon = ic.includes('fa-brands') ? ic : `fa-solid ${ic}`;
   return `
-    <button type="button" class="flex min-w-0 flex-1 flex-col items-start gap-2 rounded-2xl bg-surface p-3.5 text-left transition active:scale-[.98]">
+    <button type="button" ${attrs} class="flex min-w-0 flex-1 flex-col items-start gap-2 rounded-2xl bg-surface p-3.5 text-left transition active:scale-[.98]">
       <span class="flex size-10 items-center justify-center rounded-full ${tint} text-[18px] text-ink"><i class="${faIcon}" aria-hidden="true"></i></span>
       <span class="text-[15px] font-semibold leading-[1.4]">${title}</span>
       <span class="text-xs leading-[1.4] ${locked ? 'text-ink-3' : 'text-ink'}">${sub}</span>

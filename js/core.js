@@ -144,6 +144,22 @@ const infoRow = (ic, title, sub) => `
     <span class="min-w-0"><span class="block text-[15px] leading-[1.4]">${title}</span>${sub ? `<span class="block text-xs leading-[1.4] text-ink-3">${sub}</span>` : ''}</span>
   </div>`;
 
+/* Short message above the tab bar. Lives on <body> so screen re-renders don't remove it. */
+let toastTimer;
+function toast(message) {
+  let el = document.getElementById('toast');
+  if (!el) {
+    document.body.insertAdjacentHTML('beforeend', `<div id="toast" role="status" class="pointer-events-none fixed inset-x-0 bottom-[calc(112px+env(safe-area-inset-bottom))] z-40 flex justify-center px-6 transition-opacity duration-200 opacity-0"><span class="rounded-full bg-ink px-4 py-2.5 text-[15px] leading-[1.45] text-inverse shadow-card"></span></div>`);
+    el = document.getElementById('toast');
+    void el.offsetWidth;                              // so the first one fades in too
+  }
+  el.firstElementChild.textContent = message;
+  el.classList.remove('opacity-0');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2000);
+}
+addEventListener('hashchange', () => document.getElementById('toast')?.classList.add('opacity-0'));
+
 /* ---------- Global event delegation ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('button, a, [data-go], [data-back]');
@@ -163,6 +179,7 @@ document.addEventListener('click', e => {
   if (t.hasAttribute('data-back')) { e.preventDefault(); return history.length > 1 ? history.back() : (location.hash = '#/'); }
   if (t.dataset.replace) { location.replace(t.dataset.replace); return; }
   if (t.dataset.go) { location.hash = t.dataset.go; return; }
+  if (t.dataset.toast) return toast(t.dataset.toast);
 
   if (t.dataset.flip !== undefined) {
     const card = t.closest('.flip'), flipped = card.classList.toggle('is-flipped');

@@ -65,7 +65,7 @@ route('/listing/prep', { html: () => page(`
     <div class="mt-5 mb-3 flex items-baseline justify-between"><h2 class="text-[17px] font-semibold">Or book one at a time</h2><span class="text-xs">7</span></div>
     <div class="grid grid-cols-2 gap-2.5">
       ${PRODUCTS.map(([t, a, b, ic, price, href]) => `
-      <button type="button" ${href ? `data-go="${href}"` : ''} class="flex flex-col overflow-hidden rounded-2xl border border-line bg-raised text-left transition active:scale-[.98]">
+      <button type="button" ${href ? `data-go="${href}"` : 'data-toast="Coming soon"'} class="flex flex-col overflow-hidden rounded-2xl border border-line bg-raised text-left transition active:scale-[.98]">
         <span class="flex h-[96px] items-center justify-center bg-surface text-[22px]">${ico(ic)}</span>
         <span class="block p-3"><span class="block text-[15px] font-semibold leading-[1.3]">${t}</span>
         <span class="mt-1 block text-xs leading-[1.4] text-ink-2">${a}</span>${b ? `<span class="block text-xs leading-[1.4] text-ink-2">${b}</span>` : ''}
